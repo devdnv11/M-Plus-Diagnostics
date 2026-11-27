@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="360" viewBox="0 0 480 360" role="img" aria-labelledby="title">
+  <title id="title">Sample accreditation certificate placeholder</title>
+  <rect width="480" height="360" rx="28" fill="#ffffff"/>
+  <rect x="18" y="18" width="444" height="324" rx="18" fill="none" stroke="#176b5b" stroke-width="5"/>
+  <circle cx="240" cy="112" r="44" fill="#e8f4ef"/>
+  <path d="M240 82v60M210 112h60" stroke="#176b5b" stroke-width="10" stroke-linecap="round"/>
+  <text x="240" y="205" text-anchor="middle" fill="#176b5b" font-family="Arial,sans-serif" font-size="24" font-weight="700">CERTIFICATE</text>
+  <text x="240" y="244" text-anchor="middle" fill="#64736f" font-family="Arial,sans-serif" font-size="16">Replace with verified accreditation</text>
+  <path d="M170 278h140" stroke="#dce7e2" stroke-width="4" stroke-linecap="round"/>
+</svg>
