@@ -24,6 +24,24 @@
   const testBookURL = (test) => `book.html?test=${encodeURIComponent(test.name)}`;
   const packageBookURL = (pkg) => `book.html?test=${encodeURIComponent(pkg.name)}`;
   const detailURL = (type, id) => `${type}-details.html?id=${encodeURIComponent(id)}`;
+  const CART_KEY = "mplus-diagnostics-cart";
+
+  function readCart() {
+    try {
+      const value = JSON.parse(localStorage.getItem(CART_KEY) || "[]");
+      return Array.isArray(value) ? value : [];
+    } catch (_) {
+      return [];
+    }
+  }
+
+  function saveCart(cart) {
+    localStorage.setItem(CART_KEY, JSON.stringify(cart));
+  }
+
+  function cartItem(item, type) {
+    return { id:item.id, name:item.name, price:Number(item.price), type };
+  }
 
   function renderTopbar() {
     return `<div class="topbar"><div class="container topbar-inner">
@@ -40,7 +58,7 @@
       <a class="brand" href="index.html"><img src="assets/logo/logo.png" alt="${escapeHTML(data.business.name)} logo"><span><strong>${escapeHTML(data.business.name)}</strong><small>${escapeHTML(data.business.tagline)}</small></span></a>
       <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-nav" aria-label="Open navigation"><span></span><span></span><span></span></button>
       <nav class="primary-nav" id="primary-nav" aria-label="Main navigation">
-        <a href="packages.html">Health Packages</a><a href="tests.html">Tests</a><a href="tests.html">Health Conditions</a><a href="locations.html">Find Centre</a><a href="download-report.html">Download Report</a><a href="home-collection.html">Home Collection</a><a class="button button-small" href="book.html">Book Appointment</a>
+        <a href="packages.html">Health Packages</a><a href="tests.html">Tests</a><a href="tests.html">Health Conditions</a><a href="locations.html">Find Centre</a><a href="download-report.html">Download Report</a><a href="home-collection.html">Home Collection</a><button type="button" class="cart-trigger" data-cart-open aria-label="Open cart">Cart <span data-cart-count>0</span></button><a class="button button-small" href="book.html">Book Appointment</a>
       </nav>
     </div></header>`;
   }
@@ -61,6 +79,10 @@
     return `<div class="floating-actions" aria-label="Quick actions"><a class="float-whatsapp" href="${whatsappHref()}" aria-label="Chat on WhatsApp">WA</a><a class="float-call" href="${phoneHref}" aria-label="Call us">☎</a><a class="float-book" href="book.html">Book Now</a></div>`;
   }
 
+  function renderCartDrawer() {
+    return `<div class="cart-overlay" data-cart-overlay hidden></div><aside class="cart-drawer" data-cart-drawer aria-hidden="true" aria-label="Selected tests and packages"><div class="cart-header"><h2>Your Cart</h2><button type="button" data-cart-close aria-label="Close cart">×</button></div><div class="cart-items" data-cart-items></div><div class="cart-footer"><div class="cart-total"><span>Estimated total</span><strong data-cart-total>₹0</strong></div><a class="button" href="book.html" data-cart-book>Book Selected Items</a></div></aside>`;
+  }
+
   function cardPrice(item) {
     const off = percentOff(item.price, item.strikePrice);
     return `<div class="price-row"><strong>${money(item.price)}</strong><del>${money(item.strikePrice)}</del>${off ? `<span class="discount">${off}% off</span>` : ""}</div>`;
@@ -69,14 +91,14 @@
   function testCard(test) {
     return `<article class="listing-card test-card" data-name="${escapeHTML(test.name.toLowerCase())}" data-category="${escapeHTML(test.category)}" data-organ="${escapeHTML(test.organ)}" data-price="${Number(test.price)}">
       <div class="card-topline"><span class="tag">${escapeHTML(test.category)}</span><span class="report-time">◷ ${escapeHTML(test.reportTime)}</span></div>
-      <h3><a href="${detailURL("test",test.id)}">${escapeHTML(test.name)}</a></h3><p>${escapeHTML(test.description)}</p><div class="card-bottom">${cardPrice(test)}${pageLink(testBookURL(test),"Book Now","button button-small")}</div>
+      <h3><a href="${detailURL("test",test.id)}">${escapeHTML(test.name)}</a></h3><p>${escapeHTML(test.description)}</p><div class="card-bottom">${cardPrice(test)}<div class="card-actions"><button type="button" class="button button-small button-outline" data-cart-add='${escapeHTML(JSON.stringify(cartItem(test,"test")))}'>Add to Cart</button>${pageLink(testBookURL(test),"Book Now","button button-small")}</div></div>
     </article>`;
   }
 
   function packageCard(pkg) {
     return `<article class="listing-card package-card" data-name="${escapeHTML(pkg.name.toLowerCase())}" data-category="${escapeHTML(pkg.category)}" data-price="${Number(pkg.price)}">
       <div class="card-topline"><span class="tag">${escapeHTML(pkg.category)}</span>${pkg.homeCollection ? `<span class="availability">Home Collection Available</span>` : ""}</div>
-      <h3><a href="${detailURL("package",pkg.id)}">${escapeHTML(pkg.name)}</a></h3><p>${escapeHTML(pkg.description)}</p><div class="report-time">◷ ${escapeHTML(pkg.reportTime)}</div><div class="card-bottom">${cardPrice(pkg)}${pageLink(packageBookURL(pkg),"Book Now","button button-small")}</div>
+      <h3><a href="${detailURL("package",pkg.id)}">${escapeHTML(pkg.name)}</a></h3><p>${escapeHTML(pkg.description)}</p><div class="report-time">◷ ${escapeHTML(pkg.reportTime)}</div><div class="card-bottom">${cardPrice(pkg)}<div class="card-actions"><button type="button" class="button button-small button-outline" data-cart-add='${escapeHTML(JSON.stringify(cartItem(pkg,"package")))}'>Add to Cart</button>${pageLink(packageBookURL(pkg),"Book Now","button button-small")}</div></div>
     </article>`;
   }
 
@@ -145,7 +167,8 @@
   }
 
   function centerCard(center) {
-    return `<article class="center-card"><span class="tag">${escapeHTML(center.city)}</span><h3>${escapeHTML(center.name)}</h3><p>${escapeHTML(center.address)}</p><p><strong>Hours:</strong> ${escapeHTML(center.hours)}</p><p><a href="tel:${escapeHTML(center.phone.replace(/[^+\d]/g,""))}">${escapeHTML(center.phone)}</a></p><a class="text-link" href="${escapeHTML(center.directionsUrl || mapsHref(center.mapQuery))}" target="_blank" rel="noopener noreferrer">Get directions →</a></article>`;
+    const primaryPhone = center.phone.match(/\+?91[\s-]*\d{5}[\s-]*\d{5}/)?.[0] || center.phone;
+    return `<article class="center-card"><span class="tag">${escapeHTML(center.city)}</span><h3>${escapeHTML(center.name)}</h3><p>${escapeHTML(center.address)}</p><p><strong>Hours:</strong> ${escapeHTML(center.hours)}</p><p><a href="tel:${escapeHTML(primaryPhone.replace(/[^+\d]/g,""))}">${escapeHTML(center.phone)}</a></p><a class="text-link" href="${escapeHTML(center.directionsUrl || mapsHref(center.mapQuery))}" target="_blank" rel="noopener noreferrer">Get directions →</a></article>`;
   }
 
   function centersPreview() {
@@ -207,17 +230,25 @@
     const item=(isTest?data.tests:data.packages).find(record=>record.id===id);
     if(!item) return `<main id="main-content">${pageIntro("DETAILS",isTest?"Test details":"Package details","Choose an item from the relevant listing to view details.")}<section class="section container"><div class="notice">We couldn't find that ${isTest?"test":"package"}. It may have been updated.</div>${pageLink(isTest?"tests.html":"packages.html",isTest?"Browse tests":"Browse packages","button")}</section></main>`;
     const included = !isTest && item.testIds ? data.tests.filter(test=>item.testIds.includes(test.id)) : [];
-    return `<main id="main-content">${pageIntro(isTest?"TEST DETAILS":"PACKAGE DETAILS",item.name,item.description)}<section class="section container detail-layout"><article class="detail-copy"><span class="tag">${escapeHTML(item.category)}</span><h2>About this ${isTest?"test":"package"}</h2><p>${escapeHTML(item.description)}</p><h3>Preparation</h3><p>${escapeHTML(isTest?item.preparation:"Follow the preparation instructions shown for each included test and confirm with your clinician.")}</p><h3>Sample type</h3><p>${escapeHTML(isTest?item.sample:"A combination of sample types may be required. Confirm during booking.")}</p>${included.length?`<h3>Tests included</h3><ul>${included.map(test=>`<li><a href="${detailURL("test",test.id)}">${escapeHTML(test.name)}</a></li>`).join("")}</ul>`:""}</article><aside class="booking-card"><span class="eyebrow">ESTIMATED REPORT TIME</span><p class="report-time">${escapeHTML(item.reportTime)}</p>${cardPrice(item)}<p>${!isTest&&item.homeCollection?"Home Collection Available":""}</p>${pageLink(isTest?testBookURL(item):packageBookURL(item),"Book Now","button")}<p class="fine-print">${escapeHTML(data.disclaimer)}</p></aside></section></main>`;
+    return `<main id="main-content">${pageIntro(isTest?"TEST DETAILS":"PACKAGE DETAILS",item.name,item.description)}<section class="section container detail-layout"><article class="detail-copy"><span class="tag">${escapeHTML(item.category)}</span><h2>About this ${isTest?"test":"package"}</h2><p>${escapeHTML(item.description)}</p><h3>Preparation</h3><p>${escapeHTML(isTest?item.preparation:"Follow the preparation instructions shown for each included test and confirm with your clinician.")}</p><h3>Sample type</h3><p>${escapeHTML(isTest?item.sample:"A combination of sample types may be required. Confirm during booking.")}</p>${included.length?`<h3>Tests included</h3><ul>${included.map(test=>`<li><a href="${detailURL("test",test.id)}">${escapeHTML(test.name)}</a></li>`).join("")}</ul>`:""}</article><aside class="booking-card"><span class="eyebrow">ESTIMATED REPORT TIME</span><p class="report-time">${escapeHTML(item.reportTime)}</p>${cardPrice(item)}<p>${!isTest&&item.homeCollection?"Home Collection Available":""}</p><button type="button" class="button button-outline" data-cart-add='${escapeHTML(JSON.stringify(cartItem(item,isTest?"test":"package")))}'>Add to Cart</button>${pageLink(isTest?testBookURL(item):packageBookURL(item),"Book Now","button")}<p class="fine-print">${escapeHTML(data.disclaimer)}</p></aside></section></main>`;
   }
 
   function bookPage() {
     const initial = new URLSearchParams(location.search).get("test") || "";
+    const cart = readCart();
+    const cartNames = cart.map(item=>item.name);
+    const selectedNames = initial ? [initial,...cartNames.filter(name=>name!==initial)] : cartNames;
+    const selectedText = selectedNames.join(", ");
+    const total = cart.reduce((sum,item)=>sum+Number(item.price||0),0);
+    const cartSummary = cart.length
+      ? `<div class="booking-cart"><h2>Selected items</h2>${cart.map(item=>`<div><span>${escapeHTML(item.name)}</span><strong>${money(item.price)}</strong></div>`).join("")}<div class="booking-cart-total"><span>Estimated total</span><strong>${money(total)}</strong></div></div>`
+      : "";
     const entryId=data.googleFormTestFieldEntryId.trim();
     let iframeUrl=data.googleFormEmbedUrl;
-    if(initial && entryId) iframeUrl += `${iframeUrl.includes("?")?"&":"?"}entry.${encodeURIComponent(entryId)}=${encodeURIComponent(initial)}`;
+    if(selectedText && entryId) iframeUrl += `${iframeUrl.includes("?")?"&":"?"}entry.${encodeURIComponent(entryId)}=${encodeURIComponent(selectedText)}`;
     const embedReady = iframeUrl && !iframeUrl.includes("YOUR_FORM_ID");
-    return `<main id="main-content">${pageIntro("APPOINTMENTS","Book an appointment","Share your details using our secure Google Form. Our team will call to confirm your appointment.")}<section class="section container book-layout"><div class="form-card">${embedReady?`<iframe class="google-form" title="Mplus Diagnostics appointment request form" src="${escapeHTML(iframeUrl)}" loading="lazy">Loading form…</iframe>`:`<div class="form-placeholder"><span class="placeholder-icon">✎</span><h2>Appointment form setup</h2><p>Add your Google Forms embed URL in <code>data/content.js</code> to display your booking form here.</p><p>For now, contact our team using the options alongside.</p></div>`}
-      <div class="form-actions">${data.googleFormUrl&&!data.googleFormUrl.includes("YOUR_FORM_ID")?`<a class="button button-outline" href="${escapeHTML(data.googleFormUrl)}" target="_blank" rel="noopener noreferrer">Open form in new tab</a>`:`<button class="button button-outline" type="button" disabled title="Add your Google Form URL in data/content.js">Open form in new tab</button>`}<a class="text-link" href="${whatsappHref(`Hello, I would like to book an appointment${initial?` for ${initial}`:""}.`)}">Book by WhatsApp →</a><a class="text-link" href="${phoneHref}">Call ${escapeHTML(data.business.phone)}</a></div></div><aside class="booking-aside"><h2>What happens next?</h2><p>We will call you to confirm your appointment and preferred collection details.</p><ul><li>Keep your phone available after submitting.</li><li>Share any home-collection address details.</li><li>Follow test-specific preparation guidance.</li></ul><p class="fine-print">${escapeHTML(data.disclaimer)}</p></aside></section></main>`;
+    return `<main id="main-content">${pageIntro("APPOINTMENTS","Book an appointment","Share your details using our secure Google Form. Our team will call to confirm your appointment.")}<section class="section container book-layout"><div class="form-card">${cartSummary}${embedReady?`<iframe class="google-form" title="Mplus Diagnostics appointment request form" src="${escapeHTML(iframeUrl)}" loading="lazy">Loading form…</iframe>`:`<div class="form-placeholder"><span class="placeholder-icon">✎</span><h2>Appointment form setup</h2><p>Add your Google Forms embed URL in <code>data/content.js</code> to display your booking form here.</p><p>For now, contact our team using the options alongside.</p></div>`}
+      <div class="form-actions">${data.googleFormUrl&&!data.googleFormUrl.includes("YOUR_FORM_ID")?`<a class="button button-outline" href="${escapeHTML(data.googleFormUrl)}" target="_blank" rel="noopener noreferrer">Open form in new tab</a>`:`<button class="button button-outline" type="button" disabled title="Add your Google Form URL in data/content.js">Open form in new tab</button>`}<a class="text-link" href="${whatsappHref(`Hello, I would like to book an appointment${selectedText?` for ${selectedText}`:""}.`)}">Book by WhatsApp →</a><a class="text-link" href="${phoneHref}">Call ${escapeHTML(data.business.phone)}</a></div></div><aside class="booking-aside"><h2>What happens next?</h2><p>We will call you to confirm your appointment and preferred collection details.</p><ul><li>Keep your phone available after submitting.</li><li>Share any home-collection address details.</li><li>Follow test-specific preparation guidance.</li></ul><p class="fine-print">${escapeHTML(data.disclaimer)}</p></aside></section></main>`;
   }
 
   function homeCollectionPage() {
@@ -283,7 +314,7 @@
   };
 
   document.body.insertAdjacentHTML("afterbegin", renderTopbar()+renderHeader());
-  document.body.insertAdjacentHTML("beforeend", renderFooter()+floatingButtons());
+  document.body.insertAdjacentHTML("beforeend", renderFooter()+floatingButtons()+renderCartDrawer());
   const target=document.querySelector("[data-page-content]");
   if(target) target.innerHTML=(renderers[page] || homePage)();
   document.querySelectorAll("[data-year]").forEach(node=>node.textContent=new Date().getFullYear());
@@ -482,6 +513,58 @@
     update();
   }
 
+  function wireCart() {
+    const drawer=document.querySelector("[data-cart-drawer]");
+    const overlay=document.querySelector("[data-cart-overlay]");
+    if(!drawer||!overlay) return;
+
+    const close=()=>{
+      drawer.classList.remove("is-open");
+      drawer.setAttribute("aria-hidden","true");
+      overlay.hidden=true;
+      document.body.classList.remove("cart-open");
+    };
+    const open=()=>{
+      drawer.classList.add("is-open");
+      drawer.setAttribute("aria-hidden","false");
+      overlay.hidden=false;
+      document.body.classList.add("cart-open");
+    };
+    const update=()=>{
+      const cart=readCart();
+      const count=cart.length;
+      document.querySelectorAll("[data-cart-count]").forEach(node=>node.textContent=count);
+      const items=document.querySelector("[data-cart-items]");
+      const total=document.querySelector("[data-cart-total]");
+      if(items) items.innerHTML=count ? cart.map(item=>`<div class="cart-item"><div><strong>${escapeHTML(item.name)}</strong><span>${escapeHTML(item.type==="package"?"Health package":"Diagnostic test")}</span></div><div class="cart-item-end"><strong>${money(item.price)}</strong><button type="button" data-cart-remove="${escapeHTML(item.id)}" aria-label="Remove ${escapeHTML(item.name)}">Remove</button></div></div>`).join("") : `<div class="cart-empty"><strong>Your cart is empty</strong><p>Add tests or packages to book multiple services together.</p></div>`;
+      if(total) total.textContent=money(cart.reduce((sum,item)=>sum+Number(item.price||0),0));
+      const book=document.querySelector("[data-cart-book]");
+      if(book) book.classList.toggle("is-disabled",count===0);
+    };
+
+    document.querySelectorAll("[data-cart-add]").forEach(button=>{
+      button.addEventListener("click",()=>{
+        const item=JSON.parse(button.dataset.cartAdd);
+        const cart=readCart();
+        if(!cart.some(existing=>existing.id===item.id)) cart.push(item);
+        saveCart(cart);
+        update();
+        open();
+      });
+    });
+    document.querySelectorAll("[data-cart-open]").forEach(button=>button.addEventListener("click",open));
+    document.querySelector("[data-cart-close]")?.addEventListener("click",close);
+    overlay.addEventListener("click",close);
+    document.addEventListener("keydown",event=>{if(event.key==="Escape") close();});
+    drawer.addEventListener("click",event=>{
+      const remove=event.target.closest("[data-cart-remove]");
+      if(!remove) return;
+      saveCart(readCart().filter(item=>item.id!==remove.dataset.cartRemove));
+      update();
+    });
+    update();
+  }
+
   function wireCallback() {
     const form=document.querySelector(".callback-form");
     if(!form) return;
@@ -503,5 +586,6 @@
   wireCounters();
   wireSearch();
   wireListing();
+  wireCart();
   wireCallback();
 })();

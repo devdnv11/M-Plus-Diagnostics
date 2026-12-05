@@ -3,20 +3,20 @@
 window.MPLUS_CONTENT = {
   business: {
     name: "Mplus Diagnostics",
-    tagline: "Accurate Tests. Trusted Care.",
-    phone: "+91 78881 23776",
-    phoneLink: "+917888123776",
-    whatsapp: "+91 78881 23776",
-    whatsappLink: "917888123776",
-    email: "hello@example.com",
-    address: "42 Sample Health Avenue, Koramangala, Bengaluru 560034",
+    tagline: "Your Health is Our Priority",
+    phone: "+91 87671 51500 / +91 93256 74681",
+    phoneLink: "+918767151500",
+    whatsapp: "+91 87671 51500",
+    whatsappLink: "918767151500",
+    email: "mplusdiagnostics@gmail.com",
+    address: "M Plus Diagnostics, Shop no 1, Kusalkar Putala Chowk, Near Hanuman Mandir, Gokhale Nagar, Pune 16",
     hours: "Mon–Sat: 7:00 AM–8:00 PM · Sun: 8:00 AM–2:00 PM",
     social: {
-      instagram: "https://www.instagram.com/",
-      facebook: "https://www.facebook.com/",
+      instagram: "https://www.instagram.com/mplus.diagnostics?dmpr=YXY0d2tybzBrZ2Q5",
+      facebook: "https://www.facebook.com/share/157ysYHxJTo/",
       linkedin: "https://www.linkedin.com/"
     },
-    mapQuery: "Mplus Diagnostics Koramangala Bengaluru",
+    mapQuery: "M plus diagnostic, kusalkar putala chowk, near Hanuman Mandir, Gokhale Nagar, Pune",
     partnerFormUrl: ""
   },
   stats: [
@@ -99,9 +99,7 @@ window.MPLUS_CONTENT = {
   ],
   quality: { title:"Quality is a daily practice.", text:"Our sample site content describes quality systems and professional oversight. Replace this placeholder with verified details about your laboratory, certifications and accreditation before publishing.", certificateImages:["certificate-placeholder.svg"], youtubeVideoId:"" },
   centers: [
-    { id:"koramangala", city:"Bengaluru", name:"Koramangala Sample Centre", address:"42 Sample Health Avenue, Koramangala, Bengaluru 560034", phone:"+91 78881 23776", hours:"Mon–Sat: 7:00 AM–8:00 PM; Sun: 8:00 AM–2:00 PM", mapQuery:"Koramangala Bengaluru", directionsUrl:"https://maps.google.com/?q=Koramangala+Bengaluru" },
-    { id:"indiranagar", city:"Bengaluru", name:"Indiranagar Sample Centre", address:"18 Example Cross Road, Indiranagar, Bengaluru 560038", phone:"+91 78881 23776", hours:"Mon–Sat: 7:30 AM–7:30 PM; Sun: 8:00 AM–1:00 PM", mapQuery:"Indiranagar Bengaluru", directionsUrl:"https://maps.google.com/?q=Indiranagar+Bengaluru" },
-    { id:"whitefield", city:"Bengaluru", name:"Whitefield Sample Centre", address:"7 Placeholder Main Road, Whitefield, Bengaluru 560066", phone:"+91 78881 23776", hours:"Mon–Sat: 7:00 AM–7:00 PM; Sun: 8:00 AM–1:00 PM", mapQuery:"Whitefield Bengaluru", directionsUrl:"https://maps.google.com/?q=Whitefield+Bengaluru" }
+    { id:"gokhale-nagar", city:"Pune", name:"M Plus Diagnostics - Gokhale Nagar", address:"M Plus Diagnostics, Shop no 1, Kusalkar Putala Chowk, Near Hanuman Mandir, Gokhale Nagar, Pune 16", phone:"+91 87671 51500 / +91 93256 74681", hours:"Mon–Sat: 7:00 AM–8:00 PM; Sun: 8:00 AM–2:00 PM", mapQuery:"M Plus Diagnostics, Kusalkar Putala Chowk, Near Hanuman Mandir, Gokhale Nagar, Pune 16", directionsUrl:"https://maps.google.com/?q=M+Plus+Diagnostics,+Kusalkar+Putala+Chowk,+Gokhale+Nagar,+Pune+16" }
   ],
   team: [
     { name:"Dr. Ananya Rao", designation:"Consultant Pathologist (sample profile)", photo:"doctor-1.svg" },
@@ -109,12 +107,12 @@ window.MPLUS_CONTENT = {
     { name:"Dr. Sana Iyer", designation:"Quality Lead (sample profile)", photo:"doctor-3.svg" }
   ],
   testimonials: [
-    { name:"A. Sharma", location:"Bengaluru", text:"Booking was straightforward and the collection visit was convenient." },
-    { name:"R. Nair", location:"Bengaluru", text:"The team explained the sample collection process clearly." },
-    { name:"M. Das", location:"Bengaluru", text:"I appreciated having the timings and preparation notes in one place." },
-    { name:"P. Kumar", location:"Bengaluru", text:"Friendly service and a simple experience from booking to report." },
-    { name:"S. Patel", location:"Bengaluru", text:"It was easy to find a centre close to home." },
-    { name:"N. Thomas", location:"Bengaluru", text:"The appointment reminders helped me plan my visit." }
+    { name:"A. Sharma", location:"Pune", text:"Booking was straightforward and the collection visit was convenient." },
+    { name:"R. Nair", location:"Pune", text:"The team explained the sample collection process clearly." },
+    { name:"M. Das", location:"Pune", text:"I appreciated having the timings and preparation notes in one place." },
+    { name:"P. Kumar", location:"Pune", text:"Friendly service and a simple experience from booking to report." },
+    { name:"S. Patel", location:"Pune", text:"It was easy to find a centre close to home." },
+    { name:"N. Thomas", location:"Pune", text:"The appointment reminders helped me plan my visit." }
   ],
   faqs: [
     { question:"How do I book a test?", answer:"Choose a test or package and use Book Now to open the appointment form. You can also call or message our team." },
@@ -137,7 +135,15 @@ window.MPLUS_CONTENT = {
   googleFormTestFieldEntryId:"",
   callbackFormUrl:"",
   reportPortalUrl:"",
-  serviceAreas:["Koramangala","Indiranagar","Jayanagar","HSR Layout","BTM Layout","Whitefield"],
+  serviceAreas:[
+    "Alandi","Aundh","Balewadi","Baner","Bavdhan","Bibwewadi","Bhosari","Camp",
+    "Chakan","Chinchwad","Dhanori","Dhayari","Erandwane","Gokhale Nagar","Hadapsar",
+    "Hinjewadi","Kalyani Nagar","Kharadi","Kondhwa","Kothrud","Lohegaon","Magarpatta",
+    "Manjari","Market Yard","Model Colony","Moshi","Nigdi","NIBM","Pashan","Pimpri",
+    "Pradhikaran","Ravet","Sadashiv Peth","Sahakar Nagar","Sangvi","Senapati Bapat Road",
+    "Shivajinagar","Sinhagad Road","Swargate","Talegaon","Tilak Road","Undri",
+    "Viman Nagar","Warje","Wakad","Yerawada"
+  ],
   homeCollection:{ timings:"Daily, subject to availability", charges:"Collection charges may apply based on location and order.", steps:["Choose a test or package","Select Home Collection and a preferred slot","Our team confirms your appointment"] },
   about:{ story:"Mplus Diagnostics is a sample diagnostic centre website concept created to make test information and booking options easier to explore.", mission:"Our sample mission is to make diagnostic services approachable, transparent and convenient.", accreditationNote:"Replace this text with current, verifiable accreditation and laboratory details before publishing." },
   downloadInstructions:["Keep your booking details or registered phone number ready.","Contact the centre by phone or WhatsApp to request report access.","For privacy, reports should only be shared with the patient or an authorised representative."],
